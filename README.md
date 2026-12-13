@@ -1,10 +1,31 @@
 # Storefront Demo
 
-A standalone demo of the full storefront design. It includes product packs, card and USDT checkout previews, receipts, buyer sign-in and order history, support, policy pages, and a sample admin dashboard.
+A lightweight storefront with a luxury visual style. Charcoal panels, engraved gold rosettes, and restrained motion carry through browsing, checkout, and the receipt. The full demo also includes buyer sign-in, order history, support, policy pages, and a sample admin dashboard.
 
 [Open the live demo](https://therelaxingae.github.io/storefront-demo/)
 
-![Storefront showing the gold rosette and the selected Pro Pack](docs/preview.png)
+**About 95 KiB on the first storefront load**, measured in Chromium before compression and including the two self-hosted fonts. The template uses plain HTML, CSS, and JavaScript, with no framework or build step.
+
+![Storefront showing the gold rosette and the selected Pro Pack](docs/previews/desktop.png)
+
+## Phone and tablet previews
+
+<table>
+  <tr>
+    <th scope="col">Phone</th>
+    <th scope="col">iPad Pro 13-inch (M5)</th>
+  </tr>
+  <tr>
+    <td><img src="docs/previews/phone.png" width="244" alt="Phone storefront with stacked pack cards and a fixed checkout bar"></td>
+    <td><img src="docs/previews/ipad-pro-13-m5.png" width="500" alt="iPad Pro portrait storefront with the pack list and details side by side"></td>
+  </tr>
+  <tr>
+    <td>The checkout button stays in reach while the packs and details stack.</td>
+    <td>The two-column layout keeps the pack comparison beside the rosette.</td>
+  </tr>
+</table>
+
+Browser captures from a 390 × 844 phone viewport and an emulated 1032 × 1376 iPad Pro portrait viewport. The tablet image is cropped below the footer. [iPad Pro 13-inch (M5) display specs](https://support.apple.com/en-us/125407)
 
 ## Design DNA
 
