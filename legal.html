@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms</title>
+<link rel="preload" href="geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<script src="shop.js"></script>
+<script src="demo.js"></script>
+<script src="brand.js"></script>
+<style>
+  :root {
+    --text: #f2f4f8; --muted: #a9b0c2; --faint: #767e94;
+    --fill: rgba(255,255,255,.06); --line: rgba(255,255,255,.08);
+    --accent: #f5c84b; --ink: #17130a; --orange: #f7931a;
+    --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; padding: 0 16px 24px; color: var(--text);
+    background: radial-gradient(267% 153% at 50% 110%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%) fixed, #0a0b10;
+    font: 400 14px/20px var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 994px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 12px 30px 16px; }
+  header a { font-weight: 500; display: inline-flex; align-items: center; gap: 10px; }
+  header a:hover { color: var(--muted); }
+  .brand { font: 500 16px/24px var(--sans); }
+  .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: var(--ink); display: grid; place-items: center; font: 600 15px/1 var(--sans); flex: none; }
+
+  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 8px; align-items: start; }
+  .card { border-radius: 24px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.045); min-width: 0; }
+  .label { color: var(--muted); }
+
+  /* left: the three documents */
+  .left { padding: 23px 15px 15px; position: sticky; top: 16px; }
+  .intro { padding: 0 16px 20px; }
+  .intro h1 { font: 500 30px/36px var(--sans); letter-spacing: -.02em; }
+  .intro p { color: var(--muted); margin-top: 8px; }
+  #list { position: relative; }
+  .pick { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 16px; gap: 14px; align-items: center; width: 100%; text-align: left;
+          padding: 13px 16px; border-radius: 16px; border: 1px solid transparent; background: none; color: var(--muted); font: inherit; cursor: pointer;
+          transition: color .2s, transform .14s ease; }
+  .pick + .pick { margin-top: 4px; }
+  .pick:hover, .pick.on { color: var(--text); } .pick:active { transform: scale(.985); }
+  .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pick b { display: block; font: 500 16px/24px var(--sans); color: var(--text); }
+  .pick small { font-size: 13px; }
+  .pick svg { color: var(--faint); transition: transform .3s cubic-bezier(.3, .7, .2, 1), color .2s; }
+  .pick.on svg { color: var(--accent); transform: translateX(3px); }
+  .glider { position: absolute; left: 0; right: 0; top: 0; border-radius: 16px; background: var(--fill); pointer-events: none;
+            border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+            transition: transform .36s cubic-bezier(.3, .7, .2, 1), height .36s cubic-bezier(.3, .7, .2, 1); }
+  .glider.still { transition: none; }
+
+  /* right: the document */
+  .right { padding: 31px 35px 27px; }
+  .right h2 { font: 500 30px/36px var(--sans); letter-spacing: -.02em; }
+  .updated { font: 400 13px/18px var(--mono); color: var(--muted); margin-top: 8px; }
+  .lead { color: var(--muted); font-size: 16px; line-height: 26px; margin-top: 16px; max-width: 60ch; }
+  .short { margin-top: 22px; padding: 6px 16px; border-radius: 16px; background: var(--fill); }
+  .short div { display: grid; grid-template-columns: 26px 1fr; padding: 10px 0; }
+  .short div + div { border-top: 1px solid var(--line); }
+  .short span:first-child { font: 400 13px/20px var(--mono); color: var(--accent); }
+  .right h3 { font: 500 16px/24px var(--sans); margin-top: 30px; }
+  .right h3 span { font: 400 13px/24px var(--mono); color: var(--faint); margin-right: 10px; }
+  .right p, .right li { color: #c5cad6; font-size: 15px; line-height: 25px; max-width: 64ch; }
+  .right p { margin-top: 8px; }
+  .right ul { margin: 8px 0 0; padding-left: 20px; }
+  .right li { margin-top: 4px; } .right li::marker { color: var(--faint); }
+  .right a.in { text-decoration: underline; text-underline-offset: 3px; color: var(--text); }
+  .fill { color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, transparent); padding: 1px 6px; border-radius: 6px; font: 500 13px/20px var(--mono); }
+
+  footer { text-align: center; margin-top: 30px; font-size: 13px; color: var(--muted); }
+
+  @view-transition { navigation: auto; }
+  .card.left { view-transition-name: panel-left; }
+  .card.right { view-transition-name: panel-right; }
+  /* things that are the same on the next page travel there instead of reappearing */
+  .mark { view-transition-name: mark; }
+  ::view-transition-group(price), ::view-transition-group(mark), ::view-transition-group(emblem) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+  ::view-transition-group(panel-left), ::view-transition-group(panel-right) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+  ::view-transition-old(panel-left), ::view-transition-new(panel-left),
+  ::view-transition-old(panel-right), ::view-transition-new(panel-right) { height: 100%; object-fit: none; object-position: top center; overflow: clip; animation-duration: .26s; }
+  .no-vt body { animation: pagein .28s ease; }
+  @keyframes pagein { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } .no-vt body { animation: none; } }
+
+  @media (max-width: 820px) {
+    body { padding: 0 10px 24px; } header { padding: 14px 8px; }
+    .grid { grid-template-columns: 1fr; }
+    .left { position: static; padding: 19px 9px 9px; } .intro { padding: 0 12px 14px; }
+    .intro h1, .right h2 { font-size: 26px; line-height: 32px; }
+    .pick { padding: 12px; } .pick small { display: none; }
+    .right { padding: 21px 19px; scroll-margin-top: 10px; }
+    footer { margin-top: 20px; }
+  }
+  /* small things, the same on every page: dark form controls and scrollbars, gold text selection and typing cursor */
+  html { color-scheme: dark; -webkit-tap-highlight-color: transparent; }
+  ::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+  input, textarea { caret-color: var(--accent); }
+  /* phones: bigger tap areas for the header and footer links; nothing moves */
+  @media (max-width: 820px) { header a { padding-block: 12px; margin-block: -12px; } .legalnav a { display: inline-block; padding-block: 10px; margin-block: -10px; } }
+</style>
+<script>if (!("CSSViewTransitionRule" in window)) document.documentElement.classList.add("no-vt");</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a id="back" href="index.html"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5 7.5 10l4.5 4.5"/></svg>Back</a>
+    <a class="brand" href="index.html"><span class="mark" id="mark"></span><span id="brandName"></span></a>
+  </header>
+  <div class="grid">
+    <section class="card left">
+      <div class="intro"><h1>The fine print</h1><p>Written to be read. Each one starts with the short version.</p></div>
+      <div id="list" role="radiogroup" aria-label="Documents"></div>
+    </section>
+    <section class="card right" id="right"></section>
+  </div>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const UPDATED = "December 12, 2026";       // change this date whenever you change the wording below
+
+// Details taken from the store's settings. Anything not filled in yet shows as an orange [placeholder].
+const or = (value, what) => value ? esc(value) : `<span class="fill">[${what}]</span>`;
+const NAME = esc(SHOP.name);
+const COMPANY = or(SHOP.legalName, "your business name");
+const COUNTRY = or(SHOP.legalCountry, "your country");
+const MAIL = esc(SHOP.supportEmail);
+const link = (id, words) => `<a class="in" href="#${id}">${words}</a>`;
+
+// Each document: a title, one line for the list, a lead, "the short version", then numbered sections.
+// A section is [heading, ...paragraphs]; an array inside a section becomes a bullet list.
+const DOCS = [
+  {
+    id: "terms", title: "Terms of sale", line: "The agreement when you buy",
+    lead: `These terms apply every time you buy from ${NAME}. By paying, you agree to them.`,
+    short: [
+      "You are buying a digital product. Some packs come with a license key.",
+      "Prices are in US dollars. You can pay by card, Apple Pay or USDT.",
+      "Your order is delivered on screen as soon as your payment is confirmed.",
+      `Once you press Show key, the order cannot be refunded. See the ${link("refunds", "refund policy")}.`
+    ],
+    sections: [
+      ["Who you are buying from", `${NAME} is run by ${COMPANY}. You can reach us at ${MAIL}.`],
+      ["What you are buying", "The store sells digital products called packs. Each pack's page says what it includes. Some packs come with a license key. Nothing is shipped: everything is delivered electronically.",
+        "We try to describe every pack accurately. If a pack is not as described, tell us and we will put it right under the refund policy."],
+      ["Prices and payment", "Prices are shown in US dollars. The price you pay is the one shown at checkout when you pay.",
+        ["Card and Apple Pay payments are handled by Stripe. Your card details go to Stripe, not to us.",
+         "For USDT (Tether), you choose the TON, Ethereum or Solana network and we show an exact amount and an address. The amount is your price plus a few ten-thousandths of a USDT, which is how we tell your payment apart. You must send that exact amount, in USDT, on the network you chose, before the timer runs out. Network fees are paid by you.",
+         "A payment of the wrong amount, or sent after the invoice expires, is not matched to your order automatically. Contact us with your order ID and we will sort it out. Anything sent as a different coin or on a different network may be lost for good."]],
+      ["Delivery", "Your order is delivered when your payment is confirmed. Card and Apple Pay payments confirm in seconds. USDT payments usually confirm in a minute or two.",
+        "If your pack comes with a key, it waits behind a Show key button on your confirmation page and in My orders. Pressing Show key completes delivery. Saving the key after that is your responsibility."],
+      ["Buying with an email or as a guest", "If you give an email at checkout, you can open your orders again at any time in My orders. We send a sign-in code to that email, so keep access to it and do not share your codes.",
+        "If you buy as a guest, the confirmation page gives you a private link to your order. Save it: it is the only way to open the order again, and anyone who has the link can see the key. If you lose it, contact us with any payment details you have and we will try to find your order."],
+      ["Sold out packs", "Packs that come with a key can sell out. A key is set aside for you while you pay. If you do not pay in time, it goes back on sale. If a pack sells out at the moment you pay, we will send you a key as soon as we have one, or refund you if you prefer."],
+      ["Using what you buy", "A key is for the person who bought it, unless the pack's page says otherwise. Please do not share or resell keys, and do not use the store to commit fraud.",
+        "If you think a card payment was a mistake, contact us before disputing it with your bank. We can usually fix it faster."],
+      ["Refunds", `Refunds are covered by the ${link("refunds", "refund policy")}, which is part of these terms.`],
+      ["If something goes wrong", "We provide the store with reasonable care, but we cannot promise it will always be available or free of errors. To the extent the law allows, our total liability for an order is limited to what you paid for it.",
+        "Nothing in these terms takes away rights you have under the law that cannot be limited by agreement."],
+      ["Law", `These terms are governed by the laws of ${COUNTRY}. If you are a consumer, you also keep the protection of the mandatory laws of the country where you live.`],
+      ["Changes", "We may update these terms. The version that applies to an order is the one published when you paid. The date at the top shows when they last changed."]
+    ]
+  },
+  {
+    id: "refunds", title: "Refund policy", line: "When you can get your money back",
+    lead: "The rule is simple: an order can be refunded until its key has been shown.",
+    short: [
+      "Key not shown yet: ask, and we refund you.",
+      "Key shown: the order is delivered and cannot be refunded.",
+      "Key does not work: we replace it, or refund you if we cannot.",
+      "Card refunds go back to the same card. USDT refunds are sent to an address you give us."
+    ],
+    sections: [
+      ["Before the key is shown", `A key stays hidden until you press Show key. Until then, email ${MAIL} with your order reference and we will refund the order in full.`],
+      ["After the key is shown", "Pressing Show key completes delivery. The store records the date and time, and from that moment the order cannot be refunded, because a key that has been seen cannot be taken back.",
+        "The button says this before you press it. By pressing it you ask for immediate delivery and accept that you lose any right to cancel the order that you would otherwise have."],
+      ["A key that does not work", "If a key does not work, email us within 14 days of buying it with your order reference and what happened. We will replace it. If we cannot replace it, we will refund you, even though the key was shown."],
+      ["Packs without a key", "If a pack without a key is not delivered, or is not as described, email us within 14 days and we will fix it or refund you."],
+      ["How refunds are paid",
+        ["Card and Apple Pay: back to the card you paid with. Banks usually take 5 to 10 working days to show it.",
+         "USDT: payments cannot be reversed, so we send a new payment to an address you give us, on the network you paid on. We refund the price of your order in USDT. Network fees you paid are not refunded."]],
+      ["How to ask", `Email ${MAIL} from the address you used at checkout, with your order reference. Guests should include the reference from their confirmation page or private link, or the payment details if they no longer have it.`]
+    ]
+  },
+  {
+    id: "privacy", title: "Privacy", line: "What we know about you",
+    lead: `${NAME} collects as little as it can. There are no ads, no trackers and no analytics on this store.`,
+    short: [
+      "We keep your email (if you give one) and a record of your orders.",
+      "We never see or store your card number. Stripe handles it.",
+      "We do not sell or share your details for marketing.",
+      "You can ask to see or delete what we hold about you."
+    ],
+    sections: [
+      ["Who is responsible", `${COMPANY} runs ${NAME} and is responsible for your information. Contact: ${MAIL}.`],
+      ["What we collect",
+        ["Your email address, if you give one at checkout or sign in to My orders.",
+         "Your orders: the pack, the amount, the date, the payment reference, and whether and when you pressed Show key.",
+         "For USDT payments: the network and the transaction that paid your order. These transactions are public by nature.",
+         "We do not ask for your name, address or phone number."]],
+      ["What stays on your device", "If you sign in to My orders, we set one cookie that keeps you signed in for up to 30 days. It is used only for that. Your browser also remembers the email you typed at checkout so you do not have to type it again. You can clear both in your browser at any time."],
+      ["Who else is involved", "We use a few services to run the store. Each one receives only what it needs:",
+        ["Stripe processes card and Apple Pay payments. Your card details go straight to Stripe. Stripe also collects information about your device to prevent fraud.",
+         "Our email provider (Resend) delivers sign-in codes and order confirmations, so it processes your email address and those messages.",
+         "Our hosting provider runs the store's server and may keep standard technical logs, such as IP addresses.",
+         "Fonts and scripts are served by the store itself. Apart from the payment form, which comes from Stripe, the pages load nothing from other websites.",
+         "To confirm USDT payments, our server checks public services for the TON, Ethereum and Solana networks. Your details are not sent to them."]],
+      ["Why we use it", "To deliver what you bought, let you find your orders again, answer support requests, prevent fraud, and keep the accounting records the law requires. We do not use your information for advertising and we do not sell it."],
+      ["How long we keep it", "Order records are kept for as long as we need them for support and for as long as the law requires for accounting. Sign-in codes expire after 10 minutes. If you ask us to delete your details, we remove what we are not legally required to keep."],
+      ["Your choices", `You can ask for a copy of what we hold about you, ask us to correct it, or ask us to delete it. Email ${MAIL} from the address in question. You can also buy as a guest and give us no email at all.`],
+      ["Changes", "If we change how we handle your information, we will update this page and the date at the top."]
+    ]
+  }
+];
+
+document.documentElement.style.setProperty("--accent", Demo.accent());
+$("mark").textContent = SHOP.name.trim().charAt(0).toUpperCase();
+$("brandName").textContent = SHOP.name;
+$("foot").textContent = "© " + new Date().getFullYear() + " " + SHOP.name;
+$("back").addEventListener("click", e => {
+  if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+});
+
+let cur = -1;
+$("list").innerHTML = '<div class="glider still" id="glider"></div>' + DOCS.map((d, i) => `
+  <button class="pick" role="radio" data-i="${i}">
+    <span><b>${d.title}</b><small>${d.line}</small></span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+  </button>`).join("");
+
+function placeGlider() {
+  const b = document.querySelectorAll(".pick")[cur];
+  $("glider").style.height = b.offsetHeight + "px"; $("glider").style.transform = "translateY(" + b.offsetTop + "px)";
+}
+function show(i, byUser) {
+  const first = cur < 0;
+  cur = i;
+  const d = DOCS[i];
+  document.querySelectorAll(".pick").forEach((b, k) => {
+    b.classList.toggle("on", k === i);
+    b.setAttribute("aria-checked", k === i);
+    b.tabIndex = k === i ? 0 : -1;
+  });
+  placeGlider();
+  if (first) requestAnimationFrame(() => $("glider").classList.remove("still"));
+  document.title = d.title + " · " + SHOP.name;
+  $("right").innerHTML = `
+    <h2>${d.title}</h2>
+    <div class="updated">Sample policy for the storefront demo</div>
+    <p class="lead">${d.lead}</p>
+    <div class="short">${d.short.map((x, k) => `<div><span>${String(k + 1).padStart(2, "0")}</span><span>${x}</span></div>`).join("")}</div>
+    ${d.sections.map(([head, ...body], k) => `<h3><span>${k + 1}</span>${head}</h3>` +
+      body.map(part => Array.isArray(part) ? "<ul>" + part.map(x => `<li>${x}</li>`).join("") + "</ul>" : `<p>${part}</p>`).join("")).join("")}`;
+  if (byUser) {
+    history.replaceState(null, "", "#" + d.id);
+    if (innerWidth <= 820) $("right").scrollIntoView({ behavior: "smooth", block: "start" }); else scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+$("list").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) show(+b.dataset.i, true); });
+$("list").addEventListener("keydown", e => {
+  const direction = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!direction) return;
+  e.preventDefault();
+  const next = (cur + direction + DOCS.length) % DOCS.length;
+  show(next, false);
+  history.replaceState(null, "", "#" + DOCS[next].id);
+  $("list").querySelector('[aria-checked="true"]').focus();
+});
+// links between the documents, e.g. "see the refund policy"
+$("right").addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const i = DOCS.findIndex(d => "#" + d.id === a.getAttribute("href"));
+  if (i >= 0) { e.preventDefault(); show(i, true); }
+});
+addEventListener("hashchange", () => { const i = DOCS.findIndex(d => "#" + d.id === location.hash); if (i >= 0 && i !== cur) show(i, false); });
+new ResizeObserver(() => { if (document.querySelector(".pick.on")) { $("glider").classList.add("still"); placeGlider(); requestAnimationFrame(() => $("glider").classList.remove("still")); } }).observe($("glider").parentNode);
+addEventListener("resize", () => { $("glider").classList.add("still"); placeGlider(); requestAnimationFrame(() => $("glider").classList.remove("still")); });
+
+const fromLink = DOCS.findIndex(d => "#" + d.id === location.hash);
+show(fromLink >= 0 ? fromLink : 0, false);
+</script>
+</body>
+</html>

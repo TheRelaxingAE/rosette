@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<link rel="preload" href="geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<script src="shop.js"></script>
+<script src="demo.js"></script>
+<style>
+  :root {
+    --text: #f2f4f8; --muted: #a9b0c2; --faint: #767e94;
+    --fill: rgba(255,255,255,.06); --line: rgba(255,255,255,.08);
+    --accent: #f5c84b; --ink: #17130a; --green: #62c073; --red: #ff6b6b; --orange: #f7931a; --blue: #7aa2ff;
+    --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; padding: 0 16px 32px; color: var(--text);
+    background: radial-gradient(267% 153% at 50% 110%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%) fixed, #0a0b10;
+    font: 400 14px/20px var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 12px 30px 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 16px/24px var(--sans); }
+  .brand small { font: 400 13px/18px var(--mono); color: var(--muted); padding: 2px 8px; border-radius: 8px; background: var(--fill); }
+  .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: var(--ink); display: grid; place-items: center; font: 600 15px/1 var(--sans); }
+  header .link { font-weight: 500; color: var(--muted); } header .link:hover { color: var(--text); }
+
+  .card { border-radius: 24px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.045); min-width: 0; }
+  .label { color: var(--muted); }
+  .mono { font-family: var(--mono); }
+  .box { background: var(--fill); border-radius: 16px; padding: 16px; }
+  h1 { font: 500 30px/36px var(--sans); letter-spacing: -.02em; }
+  h2 { font: 500 16px/24px var(--sans); }
+  .sub { color: var(--muted); margin-top: 6px; max-width: 560px; }
+
+  /* sign in */
+  .login { max-width: 400px; margin: 9vh auto 0; padding: 31px; }
+  .login form { margin-top: 22px; }
+
+  /* layout */
+  .grid { display: grid; grid-template-columns: 250px 1fr; gap: 8px; align-items: start; }
+  .nav { padding: 15px; position: sticky; top: 16px; }
+  #list { position: relative; }
+  .pick { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 12px 14px;
+          border-radius: 14px; border: 1px solid transparent; background: none; color: var(--muted); font: 500 15px/22px var(--sans); cursor: pointer;
+          transition: color .2s, transform .14s ease; }
+  .pick + .pick { margin-top: 4px; }
+  .pick:hover { color: var(--text); } .pick:active { transform: scale(.985); } .pick.on { color: var(--text); }
+  .pick span { font: 400 13px/18px var(--mono); color: var(--faint); }
+  .glider { position: absolute; left: 0; right: 0; top: 0; border-radius: 14px; background: var(--fill); pointer-events: none;
+            border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+            transition: transform .36s cubic-bezier(.3, .7, .2, 1), height .36s cubic-bezier(.3, .7, .2, 1); }
+  .glider.still { transition: none; }
+  .nav .out { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .main { padding: 27px 27px 23px; min-height: 560px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+
+  /* controls */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border: 0; border-radius: 12px; cursor: pointer;
+         background: var(--accent); color: var(--ink); font: 500 14px/20px var(--sans); transition: transform .14s ease, filter .15s, background .2s; white-space: nowrap; }
+  .btn:hover { filter: brightness(1.08); } .btn:active { transform: scale(.97); }
+  .btn.dark { background: rgba(255,255,255,.08); color: var(--text); }
+  .btn.danger { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+  .btn.sure { background: var(--red); color: #fff; }
+  .btn.small { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .said { font-size: 13px; color: var(--muted); transition: color .2s; } .said.ok { color: var(--green); } .said.bad { color: var(--red); }
+  label { display: block; }
+  label > span { display: block; color: var(--muted); margin-bottom: 6px; }
+  label > em { display: block; font-style: normal; font-size: 13px; color: var(--faint); margin-top: 6px; }
+  input[type=date] { color-scheme: dark; }
+  input[type=text], input[type=password], input[type=number], input[type=email], input[type=date], textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text);
+    font: 400 14px/20px var(--sans); outline: none; transition: border-color .15s; }
+  textarea { resize: vertical; min-height: 96px; }
+  input.mono, textarea.mono { font-family: var(--mono); }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .form .wide { grid-column: 1 / -1; }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+  .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .switch input { appearance: none; width: 40px; height: 24px; border-radius: 12px; background: rgba(255,255,255,.14); position: relative; cursor: pointer; transition: background .2s; flex: none; margin: 0; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .22s cubic-bezier(.3, .7, .2, 1); }
+  .switch input:checked { background: var(--accent); } .switch input:checked::after { transform: translateX(16px); }
+  .switch span { margin: 0; color: var(--text); }
+  .color { display: flex; gap: 8px; } .color input[type=color] { width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: none; cursor: pointer; flex: none; }
+
+  .pills { display: flex; gap: 4px; padding: 2px; background: var(--fill); border-radius: 16px; width: max-content; max-width: 100%; flex-wrap: wrap; }
+  .pills button { border: 0; background: none; color: var(--muted); font: 500 14px/20px var(--sans); padding: 5px 13px; border-radius: 14px; cursor: pointer; transition: background .2s, color .2s; }
+  .pills button.on { background: rgba(255,255,255,.1); color: var(--text); }
+
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 10px; font: 500 12px/18px var(--sans); background: rgba(255,255,255,.08); color: var(--muted); white-space: nowrap; }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tag.paid, .tag.free { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+  .tag.pending, .tag.held { color: var(--orange); background: color-mix(in srgb, var(--orange) 14%, transparent); }
+  .tag.seen { color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent); }
+  .tag.refunded { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+
+  /* overview */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat b { display: block; font: 500 24px/30px var(--mono); margin-top: 6px; letter-spacing: -.02em; }
+  .todo { margin-top: 8px; padding: 6px 16px; }
+  .todo div { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; }
+  .todo div + div { border-top: 1px solid var(--line); }
+  .todo i { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); flex: none; }
+  .todo span { flex: 1; }
+  .section { margin-top: 26px; }
+  .section > h2 { margin-bottom: 10px; }
+
+  /* tables */
+  .rows { border-radius: 16px; background: var(--fill); padding: 2px 16px; }
+  .rowo { display: grid; grid-template-columns: 128px 1fr 78px 124px 104px 20px; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 0;
+          background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .rows > * + * { border-top: 1px solid var(--line); }
+  .rowo .when, .rowo .amt { font: 400 13px/18px var(--mono); color: var(--muted); } .rowo .amt { color: var(--text); text-align: right; }
+  .rowo svg { color: var(--faint); transition: transform .25s cubic-bezier(.3, .7, .2, 1); } .rowo.open svg { transform: rotate(90deg); color: var(--accent); }
+  .detail { padding: 4px 0 16px; }
+  .kv { display: grid; grid-template-columns: 128px 1fr; gap: 12px; padding: 7px 0; }
+  .kv span:last-child { font-family: var(--mono); word-break: break-all; }
+  .empty { padding: 26px 0; text-align: center; color: var(--muted); }
+  .keyline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+  .keyline code { font: 500 14px/20px var(--mono); word-break: break-all; }
+  .keyline div { display: flex; align-items: center; gap: 10px; flex: none; }
+  .counts { display: flex; gap: 22px; margin: 16px 0; } .counts b { font: 500 20px/26px var(--mono); margin-right: 6px; }
+
+  @media (max-width: 900px) {
+    body { padding: 0 10px 24px; } header { padding: 12px 6px 14px; }
+    .grid { grid-template-columns: 1fr; } .main { padding: 19px 17px; min-height: 0; }
+    /* the menu becomes one row you can swipe sideways, so the page itself starts near the top */
+    .nav { position: static; display: flex; align-items: center; gap: 8px; padding: 7px; border-radius: 20px; }
+    #list { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; gap: 2px; }
+    #list::-webkit-scrollbar { display: none; }
+    .glider { display: none; }
+    .pick { width: auto; flex: none; padding: 8px 13px; gap: 8px; white-space: nowrap; }
+    .pick + .pick { margin-top: 0; }
+    .pick.on { background: var(--fill); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .nav .out { margin: 0; padding: 0; border: 0; flex: none; }
+    .head { flex-direction: column; align-items: stretch; gap: 14px; }
+    .counts { gap: 16px; flex-wrap: wrap; } .actions .said { flex-basis: 100%; }
+    .keyline { flex-wrap: wrap; }
+    .stats { grid-template-columns: 1fr 1fr; } .form { grid-template-columns: 1fr; }
+    .rowo { grid-template-columns: 1fr auto 20px; } .rowo .when, .rowo .meth, .rowo .amt { display: none; }
+    .kv { grid-template-columns: 1fr; gap: 2px; }
+  }
+
+  /* order search and export */
+  .tools { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tools input { flex: 1; min-width: 0; }
+  .found { font: 400 13px/18px var(--mono); color: var(--muted); margin: 10px 2px 0; }
+  .head .link { color: var(--muted); font-weight: 500; white-space: nowrap; } .head .link:hover { color: var(--text); }
+  /* small things, the same on every page: dark form controls and scrollbars, gold text selection and typing cursor */
+  html { color-scheme: dark; -webkit-tap-highlight-color: transparent; }
+  ::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+  input, textarea { caret-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html"><span class="mark" id="mark">·</span><span id="brandName">Store</span><small>admin</small></a>
+    <a class="link" href="index.html" target="_blank" rel="noopener">Open the store ↗</a>
+  </header>
+
+  <!-- sign in -->
+  <section class="card login" id="login" hidden>
+    <h1>Sign in</h1>
+    <p class="sub">Open the demo dashboard to manage sample orders, packs, keys, and settings in this browser.</p>
+    <form id="loginForm">
+
+      <div class="actions"><button class="btn" id="loginBtn">Open demo dashboard</button><span class="said" id="loginSaid"></span></div>
+    </form>
+  </section>
+
+  <!-- admin -->
+  <div class="grid" id="admin" hidden>
+    <nav class="card nav">
+      <div id="list"></div>
+      <div class="out"><button class="btn dark small" id="signOut">Sign out</button></div>
+    </nav>
+    <section class="card main" id="main"></section>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const usd = cents => "$" + (cents / 100).toFixed(2);
+const NETS = { ton: "TON", eth: "Ethereum", sol: "Solana" };
+const coin = o => o.method === "usdt" ? (o.amount / 1e6).toFixed(4) + " USDT" : (o.amount / 1e8).toFixed(8) + " BTC";   // BTC: orders from before it was replaced
+const how = o => o.method === "card" ? "Card" : o.method === "usdt" ? "USDT" + (NETS[o.network] ? " · " + NETS[o.network] : "") : "Bitcoin";
+const when = t => t ? new Date(t).toLocaleString("en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "—";
+const SECTIONS = [["overview", "Overview"], ["orders", "Orders"], ["keys", "Keys"], ["discounts", "Discounts"], ["packs", "Packs"], ["help", "Support topics"], ["settings", "Settings"]];
+let S = null;                       // everything from the server: settings, orders, keys
+let section = "overview", openOrder = null, orderFilter = "all", orderQuery = "", keyPack = null, editPack = null, editHelp = null;
+
+// ---- talking to the server -------------------------------------------------
+async function api(path, body) {
+  const r = await Demo.request("/api/admin/" + path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "login") { showLogin(); throw new Error("Signed out."); }
+  if (!r.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
+async function load() {
+  S = await api("state");
+  const shop = S.shop;
+  document.documentElement.style.setProperty("--accent", shop.accent || "#f5c84b");
+  document.title = "Admin · " + shop.name;
+  $("mark").textContent = shop.name.trim().charAt(0).toUpperCase();
+  $("brandName").textContent = shop.name;
+  $("login").hidden = true; $("admin").hidden = false;
+  nav(); render();
+}
+function showLogin() { $("admin").hidden = true; $("login").hidden = false; $("loginBtn").focus(); }
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginBtn").disabled = true; say("loginSaid", "");
+  try { await api("login", {}); await load(); }
+  catch (err) { say("loginSaid", err.message, "bad"); }
+  $("loginBtn").disabled = false;
+});
+$("signOut").addEventListener("click", async () => { await api("logout", {}).catch(() => {}); showLogin(); });
+
+// A short message next to a button: "Saved", or what went wrong
+function say(id, text, kind) { const el = $(id); if (!el) return; el.textContent = text; el.className = "said" + (kind ? " " + kind : ""); }
+// A button that asks "Sure?" on the first press and acts on the second
+function confirmPress(btn, label, act) {
+  if (btn.dataset.armed) return act();
+  btn.dataset.armed = "1"; btn.dataset.was = btn.textContent; btn.textContent = label; btn.classList.add("sure");
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = btn.dataset.was; btn.classList.remove("sure"); } }, 4000);
+}
+
+// ---- left menu -------------------------------------------------------------
+function nav() {
+  const counts = { orders: S.orders.filter(o => o.status === "paid").length, keys: freeKeys(), discounts: (S.discounts || []).filter(d => discState(d)[0] === "paid").length, packs: S.shop.products.length, help: (S.shop.help || []).length };
+  $("list").innerHTML = '<div class="glider still" id="glider"></div>' + SECTIONS.map(([id, name]) =>
+    `<button class="pick${id === section ? " on" : ""}" data-s="${id}">${name}${counts[id] !== undefined ? `<span>${counts[id]}</span>` : ""}</button>`).join("");
+  placeGlider(); requestAnimationFrame(() => $("glider").classList.remove("still"));
+}
+function placeGlider() {
+  const b = document.querySelector(".pick.on"); if (!b) return;
+  $("glider").style.height = b.offsetHeight + "px"; $("glider").style.transform = "translateY(" + b.offsetTop + "px)";
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest(".pick"); if (!b) return;
+  section = b.dataset.s;
+  document.querySelectorAll(".pick").forEach(x => x.classList.toggle("on", x === b));
+  placeGlider(); render();
+  b.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
+addEventListener("resize", () => { if (S) placeGlider(); });
+
+// ---- helpers over the data -------------------------------------------------
+const pack = id => S.shop.products.find(p => p.id === id);
+const packName = id => (pack(id) || { name: id + " (deleted)" }).name;
+const keysOf = id => S.keys[id] || [];
+const freeKeys = () => S.shop.products.filter(p => p.key).reduce((n, p) => n + keysOf(p.id).filter(k => k.status === "free").length, 0);
+const amount = o => o.method === "card" ? usd(o.amount) : coin(o);
+const statusOf = o => o.status === "pending" && o.seen ? "seen" : o.status;
+const statusWord = { paid: "Paid", pending: "Waiting", seen: "Confirming", refunded: "Refunded", cancelled: "Cancelled", expired: "Expired" };
+const chevron = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
+
+function render() { ({ overview, orders, keys, discounts, packs, help, settings })[section](); }
+
+// ---- discounts -------------------------------------------------------------
+// Whether a code works right now, as [tag colour, word]
+function discState(d) {
+  return !d.active ? ["cancelled", "Off"] : d.expires && d.expires <= Date.now() ? ["expired", "Expired"] : d.limit && d.used >= d.limit ? ["expired", "Used up"] : ["paid", "Active"];
+}
+const discOff = d => d.kind === "percent" ? d.value + "% off" : "$" + Number(d.value).toFixed(2) + " off";
+function discounts() {
+  const list = S.discounts || [];
+  $("main").innerHTML = `
+    <div class="head"><div><h1>Discounts</h1><p class="sub">Codes buyers can type at checkout, for card and USDT alike. The store works out the price itself, so a code cannot be faked.</p></div></div>
+    <form class="form" id="discForm">
+      <label><span>Code</span><input type="text" class="mono" id="dCode" required minlength="2" maxlength="24" placeholder="SAVE20" style="text-transform:uppercase" autocomplete="off" spellcheck="false">
+        <em>Letters, numbers and dashes. Buyers can type it in any case.</em></label>
+      <div><label><span>Type</span></label><div class="pills" id="dKind"><button type="button" data-kind="percent" class="on">Percent off</button><button type="button" data-kind="amount">Money off</button></div></div>
+      <label><span id="dValueLabel">Percent off (1 to 95)</span><input type="number" class="mono" id="dValue" min="0.01" step="0.01" required placeholder="20"></label>
+      <label><span>Uses allowed (optional)</span><input type="number" class="mono" id="dLimit" min="1" step="1" placeholder="No limit"></label>
+      <label><span>Last day it works (optional)</span><input type="date" id="dEnds"></label>
+      <label class="wide"><span>A few words to show with it on the store (optional)</span><input type="text" id="dNote" maxlength="60" placeholder="Launch week"></label>
+      <label class="wide switch"><input type="checkbox" id="dFeatured"><span>Show on the store <span class="label">· a line at the top of the main page with the code, which buyers copy and enter at checkout. One code at a time.</span></span></label>
+      <div class="wide actions"><button class="btn">Add code</button><span class="said" id="discSaid"></span></div>
+    </form>
+    <div class="section"><h2>All codes</h2><div class="rows">${list.length ? list.map(d => { const [cls, word] = discState(d); return `
+      <div class="keyline"><code>${esc(d.code)}</code><div><span class="label">${esc(discOff(d))} · used ${d.used}${d.limit ? " of " + d.limit : ""}${d.expires ? " · ends " + new Date(d.expires).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }) : ""}</span>
+        <span class="tag ${cls}">${word}</span>${d.featured ? '<span class="tag seen">On the store</span>' : ""}
+        <button class="btn dark small" data-disc-show="${esc(d.code)}">${d.featured ? "Hide from store" : "Show on store"}</button>
+        <button class="btn dark small" data-disc-toggle="${esc(d.code)}">${d.active ? "Turn off" : "Turn on"}</button>
+        <button class="btn dark small" data-disc-remove="${esc(d.code)}">Remove</button></div></div>`; }).join("") : '<div class="empty">No codes yet. Add one above.</div>'}</div></div>`;
+}
+
+// ---- overview --------------------------------------------------------------
+function overview() {
+  const paid = S.orders.filter(o => o.status === "paid");
+  const cards = paid.filter(o => o.method === "card").reduce((n, o) => n + o.amount, 0);
+  const coins = paid.filter(o => o.method === "usdt").reduce((n, o) => n + o.amount, 0);
+  const todo = [];
+  if (!S.cardsLive) todo.push(["Card and Apple Pay are in demo mode. No live processor is connected.", null]);
+  if (!S.emailLive) todo.push(["Email is simulated. Customers see a sample code on the sign-in screen.", null]);
+  todo.push(["USDT uses sample addresses and cannot accept payments.", "settings"]);
+  S.shop.products.filter(p => p.key && !keysOf(p.id).some(k => k.status === "free")).forEach(p => todo.push([p.name + " has no keys left, so it shows as sold out.", "keys"]));
+  if (/example\.com/.test(S.shop.supportEmail || "")) todo.push(["The support email is still the placeholder.", "settings"]);
+  if (!S.shop.legalName || !S.shop.legalCountry) todo.push(["The terms and privacy pages still show placeholders for your business name or country.", "settings"]);
+
+  $("main").innerHTML = `
+    <div class="head"><div><h1>Overview</h1><p class="sub">${paid.length ? "Here is how the store is doing." : "No sales yet. Once someone pays, it shows up here."}</p></div></div>
+    <div class="stats">
+      <div class="box stat"><span class="label">Card sales</span><b>${usd(cards)}</b></div>
+      <div class="box stat"><span class="label">USDT sales</span><b>${(coins / 1e6).toFixed(2)}</b></div>
+      <div class="box stat"><span class="label">Paid orders</span><b>${paid.length}</b></div>
+      <div class="box stat"><span class="label">Keys in stock</span><b>${freeKeys()}</b></div>
+    </div>
+    ${todo.length ? `<div class="section"><h2>Needs attention</h2><div class="box todo">${todo.map(([t, go]) =>
+      `<div><i></i><span>${esc(t)}</span>${go ? `<button class="btn dark small" data-go="${go}">Fix</button>` : ""}</div>`).join("")}</div></div>` : ""}
+    <div class="section"><h2>Latest orders</h2>${orderRows(S.orders.slice(0, 5))}</div>`;
+}
+
+// ---- orders ----------------------------------------------------------------
+function orderRows(list) {
+  if (!list.length) return '<div class="rows"><div class="empty">Nothing here yet.</div></div>';
+  return '<div class="rows">' + list.map(o => {
+    const st = statusOf(o), open = openOrder === o.id;
+    return `<div><button class="rowo${open ? " open" : ""}" data-order="${o.id}">
+        <span class="when">${when(o.created)}</span><span>${esc(packName(o.product))}</span>
+        <span class="label meth">${o.method === "card" ? "Card" : o.method === "usdt" ? "USDT" : "Bitcoin"}</span><span class="amt">${amount(o)}</span>
+        <span><span class="tag ${st}">${statusWord[st] || st}</span></span>${chevron}</button>
+      ${open ? `<div class="detail">
+        <div class="kv"><span class="label">Order ID</span><span>${o.id}</span></div>
+        <div class="kv"><span class="label">Amount</span><span>${amount(o)}${o.method === "card" ? " · card" : NETS[o.network] ? " · " + NETS[o.network] : ""} · started ${when(o.created)}</span></div>
+        ${o.discount ? `<div class="kv"><span class="label">Discount code</span><span>${esc(o.discount)}</span></div>` : ""}
+        <div class="kv"><span class="label">Buyer</span><span>${esc(o.email || "No email yet")}</span></div>
+        <div class="kv"><span class="label">${o.method === "card" ? "Stripe payment" : "Transaction"}</span><span>${esc(o.reference || "—")}</span></div>
+        <div class="kv"><span class="label">Paid</span><span>${when(o.paidAt)}</span></div>
+        ${o.key ? `<div class="kv"><span class="label">Key</span><span>${esc(o.key)}</span></div>
+        <div class="kv"><span class="label">Shown to buyer</span><span>${o.revealedAt ? when(o.revealedAt) + " · not refundable" : o.status === "paid" ? "Not yet · still refundable" : "—"}</span></div>` : ""}
+        ${o.refundedAt ? `<div class="kv"><span class="label">Refunded</span><span>${when(o.refundedAt)}</span></div>` : ""}
+        <div class="actions">
+          ${o.status === "paid" ? `<button class="btn danger small" data-act="refund" data-id="${o.id}">Mark as refunded</button>
+            <span class="said">${o.revealedAt ? "The buyer has seen the key. " : ""}This changes the sample order only. No money moves.</span>` : ""}
+          ${o.status === "pending" ? `<button class="btn danger small" data-act="cancel" data-id="${o.id}">Cancel order</button><span class="said">Puts its key back in stock.</span>` : ""}
+          <span class="said" id="said-${o.id}"></span>
+        </div></div>` : ""}</div>`;
+  }).join("") + "</div>";
+}
+// The orders that match the chosen filter and whatever is typed in the search box
+function matching() {
+  const q = orderQuery.trim().toLowerCase();
+  return S.orders.filter(o => (orderFilter === "all" || o.status === orderFilter) &&
+    (!q || [o.email, o.id, o.reference, o.key, packName(o.product)].some(v => v && String(v).toLowerCase().includes(q))));
+}
+function drawOrders() {
+  const list = matching();
+  $("orderRows").innerHTML = orderRows(list) + `<div class="found">${list.length} of ${S.orders.length} orders</div>`;
+}
+function orders() {
+  const filters = [["all", "All"], ["paid", "Paid"], ["pending", "Waiting"], ["refunded", "Refunded"]];
+  $("main").innerHTML = `
+    <div class="head"><div><h1>Orders</h1><p class="sub">Every order, newest first. Press one to see its key and what you can do with it.</p></div>
+      <div class="pills">${filters.map(([id, n]) => `<button data-filter="${id}" class="${id === orderFilter ? "on" : ""}">${n}</button>`).join("")}</div></div>
+    <div class="tools"><input type="text" id="find" placeholder="Search by email, reference, order ID, key or pack" value="${esc(orderQuery)}" spellcheck="false">
+      <button class="btn dark" id="export" title="Download the orders shown as a spreadsheet file">Export</button></div>
+    <div id="orderRows"></div>`;
+  drawOrders();
+}
+// Saves the orders currently shown as a .csv file, which Excel, Numbers and Google Sheets all open
+function exportOrders() {
+  const cell = v => {
+    let s = v == null ? "" : String(v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;                    // stops a spreadsheet treating typed-in text as a formula
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const date = t => t ? new Date(t).toISOString().replace("T", " ").slice(0, 19) : "";
+  const rows = [["Order ID", "Started (UTC)", "Pack", "Method", "Amount", "Unit", "Status", "Buyer email", "Payment reference", "Paid (UTC)", "Key", "Key shown (UTC)", "Refunded (UTC)"]];
+  matching().forEach(o => rows.push([o.id, date(o.created), packName(o.product), how(o),
+    o.method === "card" ? (o.amount / 100).toFixed(2) : o.method === "usdt" ? (o.amount / 1e6).toFixed(4) : (o.amount / 1e8).toFixed(8), o.method === "card" ? "USD" : o.method === "usdt" ? "USDT" : "BTC",
+    statusWord[statusOf(o)] || o.status, o.email, o.reference, date(o.paidAt), o.key, date(o.revealedAt), date(o.refundedAt)]));
+  const file = new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = "orders-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return rows.length - 1;
+}
+
+// ---- support topics ----------------------------------------------------------
+function help() {
+  const list = S.shop.help || [];
+  if (editHelp !== "new" && !list.some(h => h.id === editHelp)) editHelp = list.length ? list[0].id : "new";
+  const fresh = editHelp === "new";
+  const h = fresh ? { id: "", q: "", a: "", steps: [] } : list.find(x => x.id === editHelp);
+  $("main").innerHTML = `
+    <div class="head"><div><h1>Support topics</h1><p class="sub">The questions and answers on the store's Support page, in the order shown here.</p></div>
+      <a class="link" href="support.html" target="_blank" rel="noopener">Open the Support page ↗</a></div>
+    <div class="pills" style="margin-bottom:18px">${list.map(x => `<button data-help="${esc(x.id)}" class="${x.id === editHelp ? "on" : ""}">${esc(x.q)}</button>`).join("")}<button data-help="new" class="${fresh ? "on" : ""}">+ New</button></div>
+    <form class="form" id="helpForm">
+      <label class="wide"><span>Question</span><input type="text" id="hQ" value="${esc(h.q)}" required maxlength="80"></label>
+      <label class="wide"><span>Answer</span><textarea id="hA" required>${esc(h.a)}</textarea></label>
+      <label class="wide"><span>Steps (optional)</span><textarea id="hSteps" placeholder="One step per line">${esc((h.steps || []).join("\n"))}</textarea>
+        <em>Shown as a numbered list under the answer. Leave empty for none.</em></label>
+      <label><span>ID in links</span><input type="text" class="mono" id="hId" value="${esc(h.id)}" ${fresh ? 'placeholder="my-topic" required pattern="[a-z0-9-]+"' : "disabled"} maxlength="40">
+        ${fresh ? "<em>Lowercase letters, numbers and dashes.</em>" : ""}</label>
+      <div class="wide actions"><button class="btn">${fresh ? "Add topic" : "Save topic"}</button>
+        ${!fresh && list.length > 1 ? '<button type="button" class="btn danger" id="delHelp">Delete topic</button>' : ""}<span class="said" id="helpSaid"></span></div>
+    </form>`;
+}
+
+// ---- keys ------------------------------------------------------------------
+function keys() {
+  const withKeys = S.shop.products.filter(p => p.key);
+  if (!withKeys.length) { $("main").innerHTML = `<div class="head"><div><h1>Keys</h1><p class="sub">No pack comes with a key yet. Turn on "Comes with a key" for a pack first.</p></div><button class="btn" data-go="packs">Go to Packs</button></div>`; return; }
+  if (!withKeys.some(p => p.id === keyPack)) keyPack = withKeys[0].id;
+  const list = keysOf(keyPack), n = s => list.filter(k => k.status === s).length;
+  const word = { free: "In stock", held: "Set aside", sold: "Sold", used: "Refunded, seen" };
+  $("main").innerHTML = `
+    <div class="head"><div><h1>Keys</h1><p class="sub">The keys customers receive. Each one is sold once. A pack with none in stock shows as sold out.</p></div>
+      <div class="pills">${withKeys.map(p => `<button data-keypack="${p.id}" class="${p.id === keyPack ? "on" : ""}">${esc(p.name)}</button>`).join("")}</div></div>
+    <div class="counts"><span><b>${n("free")}</b><span class="label">in stock</span></span><span><b>${n("held")}</b><span class="label">set aside</span></span><span><b>${n("sold") + n("used")}</b><span class="label">sold</span></span></div>
+    <div class="box">
+      <label><span>Add keys for ${esc(packName(keyPack))}</span><textarea class="mono" id="newKeys" placeholder="One key per line" spellcheck="false"></textarea>
+        <em>Paste as many as you like. Keys already in the list are skipped.</em></label>
+      <div class="actions"><button class="btn" id="addKeys">Add keys</button><span class="said" id="keysSaid"></span></div>
+    </div>
+    <div class="section"><h2>All keys</h2><div class="rows">${list.length ? list.map(k => `
+      <div class="keyline"><code>${esc(k.key)}</code><div><span class="tag ${k.status}">${word[k.status]}</span>
+        ${k.status === "free" ? `<button class="btn dark small" data-remove="${esc(k.key)}">Remove</button>` : ""}</div></div>`).join("") : '<div class="empty">No keys yet. Add some above.</div>'}</div></div>`;
+}
+
+// ---- packs -----------------------------------------------------------------
+function packs() {
+  const list = S.shop.products;
+  if (editPack !== "new" && !list.some(p => p.id === editPack)) editPack = list[0].id;
+  const fresh = editPack === "new";
+  const p = fresh ? { id: "", name: "", price: 10, blurb: "", description: "", tag: "", key: false, includes: [] } : pack(editPack);
+  $("main").innerHTML = `
+    <div class="head"><div><h1>Packs</h1><p class="sub">What you sell. Changes show on the store as soon as you save.</p></div>
+      <div class="pills">${list.map(x => `<button data-pack="${x.id}" class="${x.id === editPack ? "on" : ""}">${esc(x.name)}</button>`).join("")}<button data-pack="new" class="${fresh ? "on" : ""}">+ New</button></div></div>
+    <form class="form" id="packForm">
+      <label><span>Name</span><input type="text" id="pName" value="${esc(p.name)}" required maxlength="60"></label>
+      <label><span>Price (USD)</span><input type="number" class="mono" id="pPrice" value="${p.price}" min="0.5" step="0.01" required></label>
+      <label class="wide"><span>One-line summary</span><input type="text" id="pBlurb" value="${esc(p.blurb)}" maxlength="90"></label>
+      <label class="wide"><span>Description</span><textarea id="pDesc">${esc(p.description)}</textarea></label>
+      <label class="wide"><span>What you get</span><textarea id="pIncludes" placeholder="One line per item">${esc((p.includes || []).join("\n"))}</textarea>
+        <em>One item per line. Use exactly the same wording for an item in every pack that has it: the store shows one combined list and lights up each pack's lines.</em></label>
+      <label><span>Badge (optional)</span><input type="text" id="pTag" value="${esc(p.tag || "")}" maxlength="24" placeholder="Most popular"></label>
+      <label><span>ID in links</span><input type="text" class="mono" id="pId" value="${esc(p.id)}" ${fresh ? 'placeholder="my-pack" required pattern="[a-z0-9-]+"' : "disabled"} maxlength="40">
+        ${fresh ? "<em>Lowercase letters, numbers and dashes. It cannot be changed later.</em>" : ""}</label>
+      <label class="wide switch"><input type="checkbox" id="pKey" ${p.key ? "checked" : ""}><span>Comes with a key <span class="label">· the buyer gets one from your stock after paying</span></span></label>
+      <div class="wide actions"><button class="btn">${fresh ? "Add pack" : "Save pack"}</button>
+        ${!fresh && list.length > 1 ? '<button type="button" class="btn danger" id="delPack">Delete pack</button>' : ""}<span class="said" id="packSaid"></span></div>
+    </form>`;
+}
+
+// ---- settings --------------------------------------------------------------
+function settings() {
+  const s = S.shop, f = (id, label, key, attrs = "", note = "") =>
+    `<label><span>${label}</span><input type="text" id="${id}" data-key="${key}" value="${esc(s[key] ?? "")}" ${attrs}>${note ? `<em>${note}</em>` : ""}</label>`;
+  $("main").innerHTML = `
+    <div class="head"><div><h1>Settings</h1><p class="sub">The store's name, look and payment details.</p></div><a class="link" href="email-preview.html" target="_blank" rel="noopener">Preview the receipt email ↗</a></div>
+    <form class="form" id="setForm">
+      ${f("sName", "Store name", "name", 'required maxlength="40"')}
+      <label><span>Brand color</span><div class="color"><input type="color" id="sColor" value="${esc(s.accent)}"><input type="text" class="mono" id="sAccent" data-key="accent" value="${esc(s.accent)}" pattern="#[0-9a-fA-F]{6}" required></div></label>
+      ${f("sHead", "Headline", "headline", 'maxlength="40"')}
+      ${f("sTag", "Line under the headline", "tagline", 'maxlength="120"')}
+      ${f("sMail", "Support email", "supportEmail", 'maxlength="80"')}
+      ${f("sNote", "Reply time shown to customers", "supportNote", 'maxlength="80"')}
+      <div class="wide box" style="display:grid;gap:14px">
+        <div><h2>USDT addresses</h2><p class="said" style="margin-top:4px">Where buyers send USDT. Fill in the networks you want to accept and leave the others empty. Check every character: money sent to a wrong address cannot be recovered.</p></div>
+        <label><span>TON</span><input type="text" class="mono" id="sTon" readonly data-key="usdtTon" value="${esc(s.usdtTon || "")}" placeholder="UQ… or EQ…" spellcheck="false"></label>
+        <label><span>Ethereum</span><input type="text" class="mono" id="sEth" readonly data-key="usdtEth" value="${esc(s.usdtEth || "")}" placeholder="0x…" spellcheck="false"></label>
+        <label><span>Solana</span><input type="text" class="mono" id="sSol" readonly data-key="usdtSol" value="${esc(s.usdtSol || "")}" placeholder="Your Solana wallet address" spellcheck="false"></label>
+        <div class="actions" style="margin-top:0"><button type="button" class="btn dark small" id="usdtCheck">Check the saved addresses</button><span class="said" id="usdtSaid">Asks each network whether it can see your address. Save first.</span></div>
+      </div>
+      <label><span>Minutes to pay a USDT invoice</span><input type="number" class="mono" id="sMin" value="${s.minutes || 60}" min="10" max="240"></label>
+      ${f("sSite", "Store web address", "siteUrl", 'class="mono" readonly placeholder="Demo only"', "Used for link previews and the link in emails.")}
+      <label class="wide"><span>Emails are sent from</span><input type="text" id="sFrom" readonly data-key="emailFrom" value="${esc(s.emailFrom || "")}" placeholder="Sample email only" maxlength="120">
+        <em>The name and address buyers see on sign-in codes and order confirmations. It must be an address your email service lets you send from.</em></label>
+      ${f("sLegal", "Business name on the legal pages", "legalName", 'maxlength="80"', "The person or company that runs the store.")}
+      ${f("sLaw", "Country whose law applies", "legalCountry", 'maxlength="60"', "Shown in the terms.")}
+      <label class="wide"><span>Stripe publishable key</span><input type="text" class="mono" id="sPk" readonly data-key="stripePublishableKey" value="${esc(s.stripePublishableKey || "")}" placeholder="Demo only" spellcheck="false">
+        <em>The one that starts with pk_. The secret key (sk_…) never goes here: it is set on the server.</em></label>
+      <div class="wide actions"><button class="btn">Save settings</button><span class="said" id="setSaid"></span></div>
+    </form>`;
+}
+
+// ---- saving ----------------------------------------------------------------
+async function saveShop(next, saidId, okText) {
+  try { await api("shop", next); await load(); say(saidId, okText, "ok"); }
+  catch (err) { say(saidId, err.message, "bad"); }
+}
+
+$("main").addEventListener("click", async e => {
+  const t = e.target.closest("button, [data-go]"); if (!t) return;
+  if (t.dataset.go) { section = t.dataset.go; nav(); render(); return; }
+  if (t.dataset.order) { openOrder = openOrder === t.dataset.order ? null : t.dataset.order; render(); return; }
+  if (t.dataset.kind) {
+    const percent = t.dataset.kind === "percent";
+    t.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === t));
+    $("dValueLabel").textContent = percent ? "Percent off (1 to 95)" : "Money off (USD)"; $("dValue").placeholder = percent ? "20" : "5.00";
+    return;
+  }
+  if (t.dataset.discToggle || t.dataset.discShow) {
+    const d = (S.discounts || []).find(x => x.code === (t.dataset.discToggle || t.dataset.discShow)); if (!d) return;
+    const next = { code: d.code, kind: d.kind, value: d.value, expires: d.expires, limit: d.limit, note: d.note, active: d.active, featured: d.featured };
+    if (t.dataset.discShow) next.featured = !d.featured; else next.active = !d.active;
+    try { await api("discounts", { save: next }); await load(); }
+    catch (err) { say("discSaid", err.message, "bad"); }
+    return;
+  }
+  if (t.dataset.discRemove) {
+    return confirmPress(t, "Sure?", async () => {
+      try { await api("discounts", { remove: t.dataset.discRemove }); await load(); }
+      catch (err) { say("discSaid", err.message, "bad"); }
+    });
+  }
+  if (t.dataset.filter) { orderFilter = t.dataset.filter; openOrder = null; render(); return; }
+  if (t.id === "usdtCheck") {
+    t.disabled = true; say("usdtSaid", "Checking sample network status…");
+    try {
+      const r = await api("usdt-check");
+      const lines = r.networks.filter(n => n.set).map(n => n.name + ": " + (!n.ok ? "could not be reached or the address is not valid" : n.recent ? "connected, " + n.recent + " recent USDT payment" + (n.recent === 1 ? "" : "s") + " seen" : "sample status available"));
+      say("usdtSaid", lines.length ? lines.join("  ·  ") : "No addresses are saved yet.", r.networks.some(n => n.set && !n.ok) ? "bad" : lines.length ? "ok" : "");
+    } catch (err) { say("usdtSaid", err.message, "bad"); }
+    t.disabled = false; return;
+  }
+  if (t.id === "export") { const n = exportOrders(); t.textContent = n + (n === 1 ? " order saved" : " orders saved"); setTimeout(() => { if (t.isConnected) t.textContent = "Export"; }, 2200); return; }
+  if (t.dataset.help) { editHelp = t.dataset.help; render(); return; }
+  if (t.id === "delHelp") {
+    return confirmPress(t, "Press again to delete", () => {
+      const next = { ...S.shop, help: S.shop.help.filter(h => h.id !== editHelp) };
+      editHelp = null; saveShop(next, "helpSaid", "Deleted.");
+    });
+  }
+  if (t.dataset.keypack) { keyPack = t.dataset.keypack; render(); return; }
+  if (t.dataset.pack) { editPack = t.dataset.pack; render(); return; }
+  if (t.dataset.act) {
+    return confirmPress(t, "Press again to confirm", async () => {
+      try { await api("order", { id: t.dataset.id, action: t.dataset.act }); await load(); }
+      catch (err) { say("said-" + t.dataset.id, err.message, "bad"); }
+    });
+  }
+  if (t.id === "addKeys") {
+    const add = $("newKeys").value.split(/\r?\n/).map(k => k.trim()).filter(Boolean);
+    if (!add.length) return say("keysSaid", "Paste at least one key.", "bad");
+    try { const r = await api("keys", { product: keyPack, add }); await load(); say("keysSaid", r.added + (r.added === 1 ? " key added." : " keys added.") + (r.added < add.length ? " " + (add.length - r.added) + " were already there." : ""), "ok"); }
+    catch (err) { say("keysSaid", err.message, "bad"); }
+    return;
+  }
+  if (t.dataset.remove) {
+    return confirmPress(t, "Sure?", async () => {
+      try { await api("keys", { product: keyPack, remove: t.dataset.remove }); await load(); }
+      catch (err) { say("keysSaid", err.message, "bad"); }
+    });
+  }
+  if (t.id === "delPack") {
+    return confirmPress(t, "Press again to delete", () => {
+      const next = { ...S.shop, products: S.shop.products.filter(p => p.id !== editPack) };
+      editPack = null; saveShop(next, "packSaid", "Deleted.");
+    });
+  }
+});
+
+$("main").addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "discForm") {
+    const code = $("dCode").value.trim().toUpperCase(), kind = $("dKind").querySelector(".on").dataset.kind, value = Number($("dValue").value);
+    if (!/^[A-Z0-9-]{2,24}$/.test(code)) return say("discSaid", "A code is 2 to 24 letters, numbers or dashes.", "bad");
+    if ((S.discounts || []).some(d => d.code === code)) return say("discSaid", "That code already exists. Remove it first to change it.", "bad");
+    const ends = $("dEnds").value ? new Date($("dEnds").value + "T23:59:59").getTime() : null;
+    if (ends && ends <= Date.now()) return say("discSaid", "That day has already passed.", "bad");
+    const limit = $("dLimit").value ? Math.floor(Number($("dLimit").value)) : null;
+    (async () => {
+      try { await api("discounts", { save: { code, kind, value, expires: ends, limit, active: true, featured: $("dFeatured").checked, note: $("dNote").value.trim() || null } }); await load(); say("discSaid", code + " added.", "ok"); }
+      catch (err) { say("discSaid", err.message, "bad"); }
+    })();
+    return;
+  }
+  if (e.target.id === "packForm") {
+    const fresh = editPack === "new", id = fresh ? $("pId").value.trim() : editPack;
+    if (fresh && S.shop.products.some(p => p.id === id)) return say("packSaid", "Another pack already uses that ID.", "bad");
+    const p = { ...(fresh ? {} : pack(id)), id, name: $("pName").value.trim(), price: Number($("pPrice").value), blurb: $("pBlurb").value.trim(),
+                description: $("pDesc").value.trim(), includes: $("pIncludes").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean), key: $("pKey").checked };
+    const tag = $("pTag").value.trim(); if (tag) p.tag = tag; else delete p.tag;
+    const products = fresh ? [...S.shop.products, p] : S.shop.products.map(x => x.id === id ? p : x);
+    editPack = id;
+    saveShop({ ...S.shop, products }, "packSaid", fresh ? "Pack added." : "Saved.");
+  }
+  if (e.target.id === "helpForm") {
+    const list = S.shop.help || [], fresh = editHelp === "new", id = fresh ? $("hId").value.trim() : editHelp;
+    if (fresh && list.some(h => h.id === id)) return say("helpSaid", "Another topic already uses that ID.", "bad");
+    const topic = { id, q: $("hQ").value.trim(), a: $("hA").value.trim(), steps: $("hSteps").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean) };
+    editHelp = id;
+    saveShop({ ...S.shop, help: fresh ? [...list, topic] : list.map(h => h.id === id ? topic : h) }, "helpSaid", fresh ? "Topic added." : "Saved.");
+  }
+  if (e.target.id === "setForm") {
+    const next = { ...S.shop, minutes: Number($("sMin").value) || 60 };
+    e.target.querySelectorAll("[data-key]").forEach(i => next[i.dataset.key] = i.value.trim());
+    saveShop(next, "setSaid", "Saved.");
+  }
+});
+// keep the color picker and its text box in step
+$("main").addEventListener("input", e => {
+  if (e.target.id === "find") { orderQuery = e.target.value; openOrder = null; drawOrders(); }
+  if (e.target.id === "sColor") $("sAccent").value = e.target.value;
+  if (e.target.id === "sAccent" && /^#[0-9a-fA-F]{6}$/.test(e.target.value)) $("sColor").value = e.target.value;
+});
+
+load().catch(() => {});      // not signed in: the sign-in form shows
+</script>
+</body>
+</html>

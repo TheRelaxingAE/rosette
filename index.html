@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Store · Demo</title>
+<meta name="description" content="An interactive storefront demo with animated product packs.">
+<meta property="og:title" content="Storefront Demo">
+<meta property="og:description" content="Explore animated product packs, live theming, and a full simulated storefront.">
+<meta property="og:image" content="https://therelaxingae.github.io/storefront-demo/share.png">
+<link rel="preload" href="geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<script src="shop.js"></script>
+<script src="demo.js"></script>
+<script src="brand.js"></script>
+<style>
+  :root {
+    --text: #f2f4f8; --muted: #a9b0c2; --faint: #767e94;
+    --fill: rgba(255,255,255,.06); --line: rgba(255,255,255,.08);
+    --accent: #f5c84b; --ink: #17130a;
+    --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; padding: 0 16px 24px; color: var(--text);
+    background: radial-gradient(267% 153% at 50% 110%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%) fixed, #0a0b10;
+    font: 400 14px/20px var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 994px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 12px 30px 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 16px/24px var(--sans); }
+  .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: var(--ink);
+          display: grid; place-items: center; font: 600 15px/1 var(--sans); flex: none; }
+
+  .grid { display: grid; grid-template-columns: 445fr 541fr; gap: 8px; align-items: stretch; }
+  .card { border-radius: 24px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.045); min-width: 0; }
+  .label { color: var(--muted); }
+
+  /* left: the list */
+  .left { padding: 23px 15px 19px; display: flex; flex-direction: column; }
+  .intro { padding: 0 16px 20px; }
+  .intro h1 { font: 500 30px/36px var(--sans); letter-spacing: -.02em; }
+  .intro p { color: var(--muted); margin-top: 8px; }
+  .pick { display: grid; grid-template-columns: 18px 1fr auto; gap: 14px; align-items: center; width: 100%; text-align: left;
+          padding: 15px 16px; border-radius: 16px; border: 1px solid transparent; background: none; color: inherit;
+          font: inherit; cursor: pointer; transition: background .15s, border-color .15s; }
+  .pick + .pick { margin-top: 4px; }
+  .pick:hover { background: rgba(255,255,255,.04); }
+  #list { position: relative; }
+  .pick { position: relative; z-index: 1; }
+  .glider { position: absolute; left: 0; right: 0; top: 0; border-radius: 16px; background: var(--fill); pointer-events: none;
+            border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+            transition: transform .36s cubic-bezier(.3, .7, .2, 1), height .36s cubic-bezier(.3, .7, .2, 1); }
+  .glider.still { transition: none; }
+  .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--faint); display: grid; place-items: center; transition: border-color .15s; }
+  .radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform .18s; }
+  .pick.on .radio { border-color: var(--accent); } .pick.on .radio::after { transform: scale(1); }
+  .pick b { display: flex; align-items: center; gap: 8px; font: 500 16px/24px var(--sans); }
+  .pick small { display: block; font-size: 14px; color: var(--muted); }
+  .pick .cost { font: 500 16px/24px var(--mono); }
+  .tag { font: 500 11px/16px var(--sans); padding: 1px 8px; border-radius: 10px; background: var(--accent); color: var(--ink); }
+  .facts { margin-top: auto; padding: 0 16px; }
+  .facts div { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+  .facts div:first-child { margin-top: 20px; }
+  .facts span:last-child { font-family: var(--mono); }
+
+  /* right: the chosen product */
+  .right { padding: 7px; display: flex; flex-direction: column; }
+  .plate { position: relative; height: 236px; border-radius: 18px; background: var(--fill); overflow: hidden; display: grid; place-items: center; }
+  #emblem svg { position: absolute; top: 50%; left: 50%; width: 212px; height: 212px; margin: -106px; color: var(--accent); animation: turn 160s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .plate .of { position: absolute; left: 16px; bottom: 12px; font: 400 13px/18px var(--mono); color: var(--muted); }
+  .plate .keys { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 6px; }
+  .plate .keys button { width: 32px; height: 32px; border-radius: 10px; border: 0; background: rgba(10,11,16,.55); color: var(--text);
+                        cursor: pointer; display: grid; place-items: center; }
+  .plate .keys button:hover { background: rgba(10,11,16,.85); }
+  .info { padding: 20px 17px 17px; display: flex; flex-direction: column; flex: 1; }
+  .info h2 { font: 500 30px/36px var(--sans); letter-spacing: -.02em; }
+  .info > p { color: var(--muted); margin-top: 8px; font-size: 15px; line-height: 24px; }
+  .gets { margin-top: 18px; padding: 16px; border-radius: 16px; background: var(--fill); }
+  .gets ul { padding: 0; margin-top: 8px; }
+  .gets li { display: flex; align-items: center; gap: 10px; list-style: none; padding: 5px 0; transition: color .35s ease var(--d, 0ms); }
+  .gets li.off { color: var(--faint); transition-delay: 0ms; }
+  .gets svg { flex: none; color: var(--accent); }
+  .gets svg path { stroke-dasharray: 14; stroke-dashoffset: 0; transition: stroke-dashoffset .4s cubic-bezier(.3, .7, .2, 1) var(--d, 0ms); }
+  .gets svg circle { fill: var(--faint); stroke: none; opacity: 0; transition: opacity .2s; }
+  .gets li.off svg path { stroke-dashoffset: 14; transition-delay: 0ms; }
+  .gets li.off svg circle { opacity: .7; }
+  .gets .up { margin-left: auto; padding: 1px 9px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--muted);
+              font: 500 12px/18px var(--sans); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .25s, color .15s, border-color .15s; }
+  .gets li.off .up { opacity: 1; pointer-events: auto; }
+  .gets .up:hover { color: var(--accent); border-color: var(--accent); }
+  .payrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 20px; }
+  .total { font: 500 30px/36px var(--mono); }
+  .total small { font: 500 14px/20px var(--mono); color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 14px;
+         background: var(--accent); color: var(--ink); font: 500 15px/20px var(--sans); transition: filter .15s, gap .15s; }
+  .btn:hover { filter: brightness(1.08); gap: 14px; }
+
+
+  footer { text-align: center; margin-top: 30px; font-size: 13px; color: var(--muted); }
+  /* phones: one column, tighter spacing, and the price + Buy button pinned to the bottom of the screen */
+  @media (max-width: 820px) {
+    body { padding: 0 10px calc(92px + env(safe-area-inset-bottom)); }
+    header { padding: 12px 6px 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .left { padding: 19px 9px 9px; }
+    .intro { padding: 0 12px 14px; }
+    .intro h1, .info h2 { font-size: 26px; line-height: 32px; }
+    .pick { padding: 13px 12px; gap: 12px; }
+    .facts { display: none; }
+    .plate { height: 152px; }
+    #emblem svg { width: 136px; height: 136px; margin: -68px; }
+    .info { padding: 16px 13px 13px; }
+    .gets li { padding: 6px 0; }
+    .gets li:not(.off) .up { display: none; }
+    .payrow { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+              background: rgba(13, 14, 19, .88); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
+    .total { font-size: 24px; line-height: 30px; }
+    .btn { height: 50px; padding: 0 28px; }
+    footer { margin-top: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #emblem svg, .swap { animation: none; } }
+
+  /* page transitions: the two panels glide and resize into the next page, everything else cross-fades */
+  @view-transition { navigation: auto; }
+  .card.left { view-transition-name: panel-left; }
+  .card.right { view-transition-name: panel-right; }
+  /* things that are the same on the next page travel there instead of reappearing */
+  #pTotal { display: inline-block; view-transition-name: price; } .mark { view-transition-name: mark; } .plate { view-transition-name: emblem; }
+  ::view-transition-group(price), ::view-transition-group(mark), ::view-transition-group(emblem) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+  ::view-transition-group(panel-left), ::view-transition-group(panel-right) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+  ::view-transition-old(panel-left), ::view-transition-new(panel-left),
+  ::view-transition-old(panel-right), ::view-transition-new(panel-right) { height: 100%; object-fit: none; object-position: top center; overflow: clip; animation-duration: .26s; }
+  /* browsers without page transitions get a simple fade-in instead */
+  .no-vt body { animation: pagein .28s ease; }
+  @keyframes pagein { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+    .no-vt body { animation: none; }
+  }
+
+  /* press feedback: things you tap give slightly under your finger */
+  .btn { transition: transform .14s ease, filter .15s, gap .15s; }
+  .btn:active { transform: scale(.97); }
+  .pick { transition: background .15s, border-color .15s, transform .14s ease; }
+  .pick:active { transform: scale(.985); }
+  .plate .keys button, .gets .up { transition: transform .14s ease, background .15s, opacity .25s, color .15s, border-color .15s; }
+  .plate .keys button:active { transform: scale(.88); }
+  .plate .keys svg { transition: transform .18s ease; }
+  #prev:active svg { transform: translateX(-2px); } #next:active svg { transform: translateX(2px); }
+  .gets .up:active { transform: scale(.94); }
+
+  .theme-button { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--fill); font: 500 13px/18px var(--sans); cursor: pointer; }
+  .theme-button::before { content: ""; width: 12px; height: 12px; background: var(--accent); border: 1px solid rgba(255,255,255,.24); border-radius: 50%; }
+  .theme-button:focus-visible, .theme-panel button:focus-visible, .theme-panel input:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  .theme-panel { position: fixed; inset: 58px max(16px, calc((100vw - 994px) / 2 + 12px)) auto auto; margin: 0; width: min(240px, calc(100vw - 32px)); padding: 14px; color: var(--text); background: #14151b; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; box-shadow: 0 14px 36px rgba(0,0,0,.36); }
+  .theme-colors { display: flex; align-items: center; gap: 8px; margin: 10px 0 14px; }
+  .theme-colors button, .theme-colors input { width: 32px; height: 32px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--fill); cursor: pointer; }
+  .theme-colors button::before { content: ""; display: block; width: 100%; height: 100%; border-radius: 5px; background: var(--swatch); }
+  .theme-colors button[aria-pressed="true"] { border-color: var(--text); }
+  .theme-colors input::-webkit-color-swatch-wrapper { padding: 0; }
+  .theme-colors input::-webkit-color-swatch { border: 0; border-radius: 5px; }
+  .theme-reset { border: 0; padding: 3px 0; color: var(--muted); background: transparent; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  #emblem svg { color: var(--accent-art, var(--accent)); }
+  .demo-nav { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 8px 14px; }
+  .demo-nav a { color: var(--muted); }
+  .demo-nav a:hover, .demo-nav a:focus-visible { color: var(--text); }
+  .demo-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 16px; margin: 10px auto 0; color: var(--muted); font-size: 13px; }
+  .demo-footer a:hover, .demo-footer a:focus-visible { color: var(--text); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .tag.out { background: var(--fill); color: var(--muted); }
+  @media (max-width: 560px) { header { gap: 8px; padding-inline: 4px; } .demo-nav { gap: 6px 8px; font-size: 12px; } .theme-button { padding-inline: 7px; } .theme-button::before { display: none; } }
+  /* a discount code on offer: one quiet line in the gap under the header, and the old prices struck through */
+  .offer { display: flex; justify-content: center; align-items: center; gap: 8px; height: 30px; margin-top: -30px; padding-bottom: 10px; font-size: 13px; color: var(--muted); }
+  .offer i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  .offer b { font: 500 13px/20px var(--mono); letter-spacing: .04em; color: var(--text); transition: color .25s; }
+  /* the code is a small button: press it and it copies itself, the copy icon folding into a green tick */
+  .offer { --green: #62c073; }
+  .offer .code { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 7px 0 8px; margin: 0 2px; border-radius: 8px; vertical-align: middle;
+                 border: 1px solid var(--line); background: var(--fill); color: var(--muted); font: inherit; cursor: pointer;
+                 transition: transform .14s ease, border-color .25s, color .25s; }
+  .offer .code:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--text); }
+  .offer .code:active { transform: scale(.93); }
+  .offer .code:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .offer .ic { position: relative; width: 12px; height: 12px; flex: none; }
+  .offer .ic svg { position: absolute; inset: 0; }
+  .offer .ic .main { transition: transform .3s cubic-bezier(.3, .7, .2, 1), opacity .18s; }
+  .offer .ic .ok path { stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .34s cubic-bezier(.3, .7, .2, 1); }
+  .offer .code.copied { border-color: color-mix(in srgb, var(--green) 55%, transparent); color: var(--green); }
+  .offer .code.copied b { color: var(--green); }
+  .offer .code.copied .main { opacity: 0; transform: scale(.35) rotate(-25deg); }
+  .offer .code.copied .ok path { stroke-dashoffset: 0; transition-delay: .1s; }
+  [hidden] { display: none !important; }
+  @media (max-width: 820px) { .offer { height: auto; margin-top: -6px; padding: 0 8px 10px; text-align: center; } .offer .code { height: 30px; padding: 0 10px; } .gets .up { padding: 4px 10px; } }
+  .btn { border: 0; cursor: pointer; }
+  .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  @media (max-width: 820px) { .gets .up { padding: 4px 10px; } }
+  @media (max-width: 560px) {
+    .intro { padding-bottom: 10px; } .intro p { display: none; }
+    .pick { padding: 11px 12px; } .pick small { display: none; }
+    .plate { height: 124px; } #emblem svg { width: 112px; height: 112px; margin: -56px; }
+    .info > p { margin-top: 6px; }
+  }
+  .tag { white-space: nowrap; }
+  @media (max-width: 400px) {
+    .pick b { flex-wrap: wrap; gap: 2px 8px; }
+    .payrow .btn { padding-inline: 13px; gap: 6px; font-size: 13px; white-space: nowrap; }
+    .payrow .total { white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glider, .pick, .pick .radio, .pick .radio::after, .gets li, .gets li svg { transition: none; }
+  }
+
+  /* small things, the same on every page: dark form controls and scrollbars, gold text selection and typing cursor */
+  html { color-scheme: dark; -webkit-tap-highlight-color: transparent; }
+  ::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+  input, textarea { caret-color: var(--accent); }
+</style>
+<script>if (!("CSSViewTransitionRule" in window)) document.documentElement.classList.add("no-vt");</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark" id="mark" aria-hidden="true"></span><span id="brandName"></span></div>
+    <nav class="demo-nav" aria-label="Store navigation">
+      <a href="account.html">My orders</a><a href="support.html">Support</a>
+      <button class="theme-button" type="button" popovertarget="themePanel">Theme</button>
+    </nav>
+    <div class="theme-panel" id="themePanel" popover>
+      <label for="themeAccent">Accent color</label>
+      <div class="theme-colors">
+        <button type="button" data-color="#f5c84b" aria-label="Gold" style="--swatch: #f5c84b"></button>
+        <button type="button" data-color="#77d9bb" aria-label="Mint" style="--swatch: #77d9bb"></button>
+        <button type="button" data-color="#b39bff" aria-label="Lavender" style="--swatch: #b39bff"></button>
+        <button type="button" data-color="#fb937b" aria-label="Coral" style="--swatch: #fb937b"></button>
+        <input type="color" id="themeAccent" title="Pick a custom accent">
+      </div>
+      <button type="button" class="theme-reset" id="themeReset">Reset to template color</button>
+    </div>
+  </header>
+  <div class="offer" id="offer" hidden><i></i><span id="offerText"></span></div>
+
+  <main class="grid">
+    <section class="card left">
+      <div class="intro"><h1 id="headline"></h1><p id="tagline"></p></div>
+      <div id="list" role="radiogroup" aria-label="Products"></div>
+      <div class="facts">
+        <div><span class="label">Format</span><span>Digital design assets</span></div>
+        <div><span class="label">Pricing</span><span>One-time purchase</span></div>
+      </div>
+    </section>
+
+    <section class="card right">
+      <div class="plate">
+        <div id="emblem" style="display:contents" aria-hidden="true"></div>
+        <span class="of" id="of"></span>
+        <div class="keys">
+          <button id="prev" title="Previous"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg></button>
+          <button id="next" title="Next"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 3 4 4-4 4"/></svg></button>
+        </div>
+      </div>
+      <div class="info">
+        <h2 id="pName"></h2>
+        <p id="pDesc"></p>
+        <div class="gets"><div class="label">What you get</div><ul id="pGets"></ul></div>
+        <div class="payrow">
+          <div class="total"><span id="pTotal"></span> <small>USD</small></div>
+          <button class="btn" id="pBuy" type="button">Preview checkout <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="foot"></footer>
+  <nav class="demo-footer" aria-label="More demo pages"><a href="legal.html#terms">Terms</a><a href="legal.html#refunds">Refunds</a><a href="legal.html#privacy">Privacy</a><a href="admin.html">Demo admin</a></nav>
+</div>
+
+
+<script>
+const $ = id => document.getElementById(id);
+// Text from the store settings is made safe before it is placed into the page, whatever characters it contains
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const usd = n => "$" + n.toFixed(2);
+const P = SHOP.products;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = t => 1 - Math.pow(1 - t, 3);
+let cur = -1, shownPrice = 0, run = 0;
+
+document.title = SHOP.name + " · Demo";
+$("mark").textContent = SHOP.name.trim().charAt(0).toUpperCase();
+$("brandName").textContent = SHOP.name;
+$("headline").textContent = SHOP.headline;
+$("tagline").textContent = SHOP.tagline;
+$("foot").textContent = "© " + new Date().getFullYear() + " " + SHOP.name + " · Interactive demo";
+
+const accentKey = "storefront-demo-accent";
+const isHexColor = value => /^#[0-9a-f]{6}$/i.test(value);
+const defaultAccent = isHexColor(SHOP.accent) ? SHOP.accent.toLowerCase() : "#f5c84b";
+const accentInput = $("themeAccent");
+const swatches = $("themePanel").querySelectorAll("[data-color]");
+
+function applyAccent(color) {
+  color = color.toLowerCase();
+  const channels = color.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255);
+  const [red, green, blue] = channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+  const luminance = .2126 * red + .7152 * green + .0722 * blue;
+  const ink = luminance > .205 ? "#17130a" : luminance > .179 ? "#000000" : "#ffffff";
+  const style = document.documentElement.style;
+  style.setProperty("--accent", color);
+  style.setProperty("--ink", ink);
+  style.setProperty("--accent-art", luminance < .12 ? "color-mix(in srgb, " + color + " 60%, white)" : color);
+  accentInput.value = color;
+  swatches.forEach(button => button.setAttribute("aria-pressed", button.dataset.color === color));
+  setBrandIcon(color, ink);
+}
+
+let savedAccent;
+try { savedAccent = localStorage.getItem(accentKey); } catch {}
+applyAccent(isHexColor(savedAccent) ? savedAccent : defaultAccent);
+
+function chooseAccent(color) {
+  applyAccent(color);
+  try { localStorage.setItem(accentKey, color); } catch {}
+}
+
+swatches.forEach(button => button.addEventListener("click", () => chooseAccent(button.dataset.color)));
+accentInput.addEventListener("input", () => chooseAccent(accentInput.value));
+$("themeReset").addEventListener("click", () => {
+  applyAccent(defaultAccent);
+  try { localStorage.removeItem(accentKey); } catch {}
+});
+
+// A fine-line engraved rosette, different for each product (more petals and layers as you go up).
+// "open" runs from 0 (closed into a plain ring) to 1 (fully open), which is what lets one emblem fold into the next.
+function emblemPaths(i, open) {
+  const petals = 5 + i * 3, layers = 4 + i * 2, N = 240;
+  let s = "";
+  for (let j = 0; j < layers; j++) {
+    const phase = j / layers * Math.PI * 2;
+    let d = "";
+    for (let k = 0; k <= N; k++) {
+      const t = k / N * Math.PI * 2, r = 96 * (.62 + .36 * open * Math.cos(petals * t + phase));
+      d += (k ? "L" : "M") + (100 + r * Math.cos(t)).toFixed(1) + " " + (100 + r * Math.sin(t)).toFixed(1);
+    }
+    s += '<path d="' + d + 'Z" opacity=".8"/>';
+  }
+  return s;
+}
+const check = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="1.6"/><path d="m2.5 7.5 3 3 6-7"/></svg>';
+
+$("emblem").innerHTML = '<svg id="rosette" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width=".7"></svg>';
+$("list").innerHTML = '<div class="glider still" id="glider"></div>' + P.map((p, i) => `
+  <button class="pick" role="radio" data-i="${i}">
+    <span class="radio"></span>
+    <span><b>${esc(p.name)}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</b><small>${esc(p.blurb)}</small></span>
+    <span class="cost">${usd(p.price)}</span>
+  </button>`).join("");
+// One row for everything any pack offers. The rows never move: a pack just lights up the ones it includes.
+const ALL = [];
+P.forEach(p => p.includes.forEach(x => ALL.includes(x) || ALL.push(x)));
+$("pGets").innerHTML = ALL.map(x => {
+  const j = P.findIndex(p => p.includes.includes(x));          // the cheapest pack that has it
+  return "<li>" + check + "<span>" + esc(x) + "</span><button class=\"up\" data-i=\"" + j + "\">" + esc(P[j].name) + "</button></li>";
+}).join("");
+$("pGets").addEventListener("click", e => {
+  const b = e.target.closest(".up");
+  if (!b) return;
+  const usingKeyboard = e.detail === 0;
+  show(+b.dataset.i);
+  if (usingKeyboard) $("list").querySelector('[aria-checked="true"]').focus();
+});
+
+// Packs that come with a key can run out. The server says how many are left; a sold-out pack cannot be bought.
+const sold = new Set();
+function buyState() {
+  const out = cur >= 0 && sold.has(P[cur].id);
+  $("pBuy").classList.toggle("off", out);
+  $("pBuy").disabled = out;
+  $("pBuy").firstChild.textContent = out ? "Sold out " : "Preview checkout ";
+}
+const stockAsked = Demo.request("/api/stock").then(r => r.json()).then(d => {
+  if (!d.live) return d;                                 // demo: nothing is really for sale yet
+  document.querySelectorAll(".pick").forEach((row, i) => {
+    if (d.stock[P[i].id] !== 0) return;
+    sold.add(P[i].id);
+    row.querySelector("b").insertAdjacentHTML("beforeend", '<span class="tag out">Sold out</span>');
+  });
+  buyState();
+  return d;
+}).catch(() => null);                                    // opened without the server: carry on
+
+// The discount code the store is showing to everyone, if any: { code, label, note }.
+// It gets one line under the header. The buyer copies the code from there and types it in at checkout,
+// so the prices on this page stay the full prices.
+let offer = null;
+function showOffer(next) {
+  offer = next;
+  $("offerText").innerHTML = `${next.note ? '<span class="note">' + esc(next.note) + " · </span>" : ""}${esc(next.label)} with <button type="button" class="code" id="offerCode" aria-label="Copy the code ${esc(next.code)}"><b>${esc(next.code)}</b><span class="ic">
+      <svg class="main" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="4" width="9" height="9" rx="2"/><path d="M4.5 1.5H11a1.5 1.5 0 0 1 1.5 1.5v6.5"/></svg>
+      <svg class="ok" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 7.5 3 3 6-7"/></svg></span></button><span class="tail"> · enter it at checkout</span>`;
+  $("offer").hidden = false;
+}
+stockAsked.then(d => { if (d && d.offer) showOffer(d.offer); });
+// Pressing the code copies it
+let copiedTimer;
+$("offer").addEventListener("click", async e => {
+  const b = e.target.closest(".code"); if (!b || !offer) return;
+  try { await navigator.clipboard.writeText(offer.code); }
+  catch {                                                // older browsers, or a page not served over https
+    const t = document.createElement("textarea");
+    t.value = offer.code; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch {}
+    t.remove(); if (!ok) return;
+  }
+  clearTimeout(copiedTimer);
+  b.classList.add("copied");
+  copiedTimer = setTimeout(() => b.classList.remove("copied"), 1700);
+});
+
+$("pBuy").addEventListener("click", () => {
+  location.href = "pay.html?p=" + encodeURIComponent(P[cur].id);
+});
+
+function placeGlider() {
+  const b = document.querySelectorAll(".pick")[cur];
+  $("glider").style.height = b.offsetHeight + "px";
+  $("glider").style.transform = "translateY(" + b.offsetTop + "px)";
+}
+
+function show(i, remember = true) {
+  const from = cur, first = cur < 0;
+  cur = (i + P.length) % P.length;
+  if (cur === from) return;
+  const p = P[cur], mine = ++run;
+
+  // 1. the gold outline slides to the chosen row
+  document.querySelectorAll(".pick").forEach((b, k) => {
+    b.classList.toggle("on", k === cur);
+    b.setAttribute("aria-checked", k === cur);
+    b.tabIndex = k === cur ? 0 : -1;
+  });
+  placeGlider();
+  if (first) requestAnimationFrame(() => $("glider").classList.remove("still"));
+
+  // 2. the words change at once: no fading, no sliding
+  $("pName").textContent = p.name;
+  $("pDesc").textContent = p.description;
+  let lit = 0;
+  [...$("pGets").children].forEach((li, k) => {
+    const has = p.includes.includes(ALL[k]), was = !li.classList.contains("off");
+    li.style.setProperty("--d", has && !was && !first ? 60 + lit++ * 70 + "ms" : "0ms");   // newly unlocked rows light up one after another
+    li.classList.toggle("off", !has);
+    li.querySelector(".up").tabIndex = has ? -1 : 0;
+  });
+  buyState();
+  $("of").textContent = String(cur + 1).padStart(2, "0") + " / " + String(P.length).padStart(2, "0");
+  if (remember) history.replaceState(null, "", "#/p/" + p.id);
+
+  const price = p.price;
+  if (first || still) {
+    $("rosette").innerHTML = emblemPaths(cur, 1);
+    $("pTotal").textContent = usd(shownPrice = price);
+    return;
+  }
+
+  // 3. the emblem folds into a ring and opens as the new one, while the price rolls to its new value
+  const t0 = performance.now(), fromPrice = shownPrice, FOLD = 190, OPEN = 380;
+  (function frame(now) {
+    if (mine !== run) return;                       // a newer choice took over
+    const t = now - t0;
+    if (t < FOLD) $("rosette").innerHTML = emblemPaths(from, 1 - ease(t / FOLD));
+    else $("rosette").innerHTML = emblemPaths(cur, ease(Math.min(1, (t - FOLD) / OPEN)));
+    const k = ease(Math.min(1, t / 420));
+    $("pTotal").textContent = usd(shownPrice = fromPrice + (price - fromPrice) * k);
+    if (t < FOLD + OPEN) requestAnimationFrame(frame);
+    else $("pTotal").textContent = usd(shownPrice = price);
+  })(t0);
+}
+
+$("list").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) show(+b.dataset.i); });
+$("prev").addEventListener("click", () => show(cur - 1));
+$("next").addEventListener("click", () => show(cur + 1));
+$("list").addEventListener("keydown", e => {
+  const direction = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!direction) return;
+  e.preventDefault();
+  show(cur + direction);
+  $("list").querySelector('[aria-checked="true"]').focus();
+});
+// the rows can change height after the page first appears (the font arriving, a narrow screen wrapping a line): the outline follows
+new ResizeObserver(() => { if (cur >= 0) { $("glider").classList.add("still"); placeGlider(); requestAnimationFrame(() => $("glider").classList.remove("still")); } }).observe($("list"));
+addEventListener("resize", () => { $("glider").classList.add("still"); placeGlider(); requestAnimationFrame(() => $("glider").classList.remove("still")); });
+
+// Open on the product named in the link (e.g. coming back from checkout), else the "tag" one, else the first
+const fromLink = P.findIndex(p => location.hash === "#/p/" + p.id);
+const featured = P.findIndex(p => p.tag);
+show(fromLink >= 0 ? fromLink : featured >= 0 ? featured : 0, false);
+addEventListener("hashchange", () => { const i = P.findIndex(p => location.hash === "#/p/" + p.id); if (i >= 0) show(i, false); });
+</script>
+</body>
+</html>
