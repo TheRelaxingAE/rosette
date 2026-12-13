@@ -99,6 +99,10 @@ docs/
 
 This repository is the front end only. Every request goes to `demo.js`, which answers from browser storage. To take real payments, replace `Demo.request` with calls to your own backend, which would handle the payment provider, order storage, license keys, and emails.
 
+## Related
+
+Want your own emblem? [Rosette Studio](https://github.com/TheRelaxingAE/rosette-studio) lets you design engraved patterns like the ones in this store and export them as SVG or PNG. [Try it live](https://therelaxingae.github.io/rosette-studio/).
+
 ## License
 
 The code is released under the [MIT License](LICENSE). Bundled assets keep their own licenses: [Geist fonts](docs/geist-OFL.txt) (SIL Open Font License) and the [QR code generator](docs/qrcode-LICENSE.txt).
