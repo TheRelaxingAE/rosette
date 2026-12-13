@@ -11,14 +11,20 @@ const Demo = (() => {
     { id: "DEMO-1002", product: "starter", email, method: "usdt", network: "ton", amount: 10000000, status: "paid", created: now - 3600000, paidAt: now - 3600000 },
     { id: "DEMO-1003", product: "ultimate", email: "guest@demo.invalid", method: "card", amount: 6000, status: "pending", created: now, key: "DEMO-ULTIMATE-1003" },
   ];
+  // A fingerprint of shop.js. When the template owner edits shop.js, the shop saved in this browser is dropped
+  // so the new copy, prices, and packs show up for returning visitors too.
+  const base = JSON.stringify(defaultShop);
   let state = {
-    shop: defaultShop, orders: sampleOrders, discounts: [sampleDiscount], buyer: false, admin: false,
+    base, shop: defaultShop, orders: sampleOrders, discounts: [sampleDiscount], buyer: false, admin: false,
     keys: { pro: ["DEMO-PRO-1001", "DEMO-PRO-2001"], ultimate: ["DEMO-ULTIMATE-1003", "DEMO-ULTIMATE-2001"] },
   };
   try {
     const saved = JSON.parse(localStorage.getItem(stateKey));
-    if (saved) state = saved;
+    if (saved) state = saved.base === base ? saved : { ...saved, base, shop: defaultShop };
   } catch {}
+  // Orders that were cancelled or refunded no longer use up a limited discount code.
+  const counts = o => o.status !== "cancelled" && o.status !== "refunded";
+  const uses = code => state.orders.filter(o => o.discount === code && counts(o)).length;
   Object.assign(SHOP, state.shop);
 
   function save() {
@@ -38,7 +44,7 @@ const Demo = (() => {
   }
   function discount(code, pack) {
     const item = state.discounts.find(d => d.code === String(code).trim().toUpperCase() && d.active
-      && (!d.expires || d.expires > Date.now()) && (d.limit == null || state.orders.filter(o => o.discount === d.code).length < d.limit));
+      && (!d.expires || d.expires > Date.now()) && (d.limit == null || uses(d.code) < d.limit));
     if (!item || !pack) return null;
     const price = item.kind === "amount" ? pack.price - item.value : pack.price * (1 - item.value / 100);
     const label = item.kind === "amount" ? "$" + item.value + " off" : item.value + "% off";
@@ -84,14 +90,15 @@ const Demo = (() => {
             const holder = state.orders.find(o => o.key === key && o.status !== "cancelled");
             return { key, order: holder?.id, status: holder ? ({ pending: "held", refunded: "used" }[holder.status] || "sold") : "free" };
           })])),
-          discounts: state.discounts.map(d => ({ ...d, used: state.orders.filter(o => o.discount === d.code).length })),
+          discounts: state.discounts.map(d => ({ ...d, used: uses(d.code) })),
         });
       case "keys": {
         const current = state.keys[body.product] || [];
         if (body.remove && state.orders.some(o => o.key === body.remove && o.status !== "cancelled"))
           return fail("This sample key belongs to a demo order.");
         const list = current.filter(key => key !== body.remove);
-        const added = [...new Set((body.add || []).map((_, i) => "DEMO-" + Date.now() + "-" + i))];
+        const taken = new Set(Object.values(state.keys).flat());
+        const added = [...new Set((body.add || []).map(k => String(k).trim()).filter(k => k && !taken.has(k)))];
         state.keys[body.product] = [...list, ...added];
         save();
         return json({ added: added.length });
