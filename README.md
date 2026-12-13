@@ -6,6 +6,15 @@ A standalone demo of the full storefront design. It includes product packs, card
 
 ![Storefront showing the gold rosette and the selected Pro Pack](preview.png)
 
+## Design DNA
+
+- **A rosette for each pack.** Switching packs folds the current rosette into a ring and opens the next pattern. The pack names and descriptions update immediately, and reduced-motion mode skips the morph.
+- **A comparison that holds still.** The list keeps the same feature rows in the same order as you switch packs, so it’s easy to spot what each pack adds.
+- **One accent across the store.** Gold is the default. The accent ties together the rosette, selected pack, price action, and brand mark. Visitors can try another color in **Theme**, and template owners can set the default in `shop.js`.
+- **The same visual language from browsing to receipt.** Dark panels, generous spacing, and Geist typography carry through checkout, buyer accounts, and support. Geist Mono distinguishes prices, codes, and references.
+
+## Try it locally
+
 Open `index.html` in your browser or serve this folder with any static web host. The demo runs with no build step. It uses sample payment details and keeps demo changes in browser storage.
 
 - Open **Theme** to try an accent preset or pick a custom color. The choice is saved in the current browser. **Reset to template color** restores the configured default.
