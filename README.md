@@ -2,7 +2,7 @@
 
 **A storefront template for selling digital products.** Plain HTML, CSS, and JavaScript. No framework, no build step, about 95 KiB on first load.
 
-[**Open the live demo →**](https://therelaxingae.github.io/storefront-demo/)
+[**Open the live demo →**](https://therelaxingae.github.io/rosette/)
 
 ![Rosette storefront with the gold rosette and the Pro Pack selected](docs/previews/desktop.png)
 
