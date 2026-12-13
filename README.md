@@ -46,3 +46,7 @@ Open [docs/index.html](docs/index.html) in your browser or serve the `docs/` fol
 - Open [share-image.html](docs/share-image.html) to preview the share card or append `?icon` to preview the icon. The included [share.png](docs/share.png) is ready to post.
 - See [geist-OFL.txt](docs/geist-OFL.txt) for the Geist and Geist Mono font license.
 - See [qrcode-LICENSE.txt](docs/qrcode-LICENSE.txt) for the QR code generator license.
+
+## License
+
+The storefront code is released under the [MIT License](LICENSE). The bundled fonts and QR code generator keep their own licenses, listed above.
